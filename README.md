@@ -44,6 +44,17 @@ Before running AutoUndervolt, you **must** configure your BIOS:
    - Some laptops (Lenovo Legion, ASUS ROG, etc.) have an "Overclocking" or "OC" toggle in the BIOS
    - This unlocks the Intel FIVR OC Mailbox that the script uses to adjust voltage
 
+### Performance Mode (Important for Accurate Results)
+
+Set your system to **Performance mode** before running the scan. The stress test needs to push the CPU to maximum boost clocks — power-saving modes limit clocks and can make an unstable undervolt appear stable.
+
+- **Linux:** Set the CPU governor to performance:
+  ```bash
+  echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor
+  ```
+- **Lenovo Legion:** Press **Fn+Q** and cycle to **Performance mode** (red LED on the power button). This unlocks the full power limit and fan curve, giving the most accurate stress test results.
+- **Other laptops:** Use your manufacturer's software or keyboard shortcut to select the highest performance profile.
+
 ### System Requirements
 
 - **Intel CPU** with unlocked FIVR OC Mailbox — most HX, K, KF, X series processors
@@ -104,6 +115,14 @@ sudo ./setup-undervolt.sh     # installs the 'power' command
 power -set -100                # apply -100mV to both planes
 power -set -120 -100           # or split: -120mV core, -100mV cache
 ```
+
+---
+
+### Recommended: Apply with a Safety Margin
+
+> **If your scan finds -120mV stable, apply -100mV for daily use.**
+>
+> A stress test can't cover every possible workload, temperature, and power state your CPU will encounter over months of use. Keeping a ~20mV safety margin ensures rock-solid stability in all conditions — different ambient temperatures, dust buildup, sleep/wake transitions, specific application workloads the stress test didn't hit. You still get the vast majority of the performance benefit (the gains have diminishing returns at deeper offsets anyway).
 
 ---
 
@@ -265,6 +284,9 @@ Only if you set it up with `power -set`. The scanner itself always resets to sto
 
 **Q: My BIOS doesn't have an overclocking option.**
 Some laptops lock the FIVR OC Mailbox at the firmware level. If `wrmsr` fails even with Secure Boot disabled, your system may not support voltage adjustment.
+
+**Q: Should I apply the exact offset the scanner found?**
+No — apply ~20mV less than your maximum stable offset. If the scan finds -120mV stable, use -100mV daily. Stress tests can't cover every edge case (ambient temperature swings, specific game workloads, sleep/wake transitions). The safety margin costs almost nothing in performance — the gains have diminishing returns at deeper offsets — but prevents rare crashes months down the line.
 
 **Q: Will this work on AMD CPUs?**
 No. This tool uses the Intel FIVR OC Mailbox (MSR 0x150) which is Intel-specific. AMD uses Curve Optimizer through a different interface.
