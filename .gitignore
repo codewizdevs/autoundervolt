@@ -1,0 +1,7 @@
+# Runtime files — not part of the tool
+checkpoint
+.config_hash
+results.log
+temp_during_stress.log
+report.txt
+report.html
